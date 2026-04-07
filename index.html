@@ -1,0 +1,893 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gianmarco Zodda — Soluciones Digitales</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@300;400;500&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['Syne', 'sans-serif'],
+            mono: ['DM Mono', 'monospace'],
+            body: ['DM Sans', 'sans-serif'],
+          },
+          colors: {
+            bg: '#0a0a0f',
+            surface: '#111118',
+            border: '#1e1e2e',
+            accent: '#7c6af7',
+            'accent-soft': '#5e4fe0',
+            'accent-glow': 'rgba(124,106,247,0.15)',
+            muted: '#4a4a6a',
+            text: '#e8e8f0',
+            'text-dim': '#8888aa',
+          },
+          animation: {
+            'fade-up': 'fadeUp 0.7s ease forwards',
+            'fade-in': 'fadeIn 1s ease forwards',
+            'line-grow': 'lineGrow 1.2s ease forwards',
+            'pulse-glow': 'pulseGlow 3s ease-in-out infinite',
+          },
+          keyframes: {
+            fadeUp: {
+              '0%': { opacity: '0', transform: 'translateY(30px)' },
+              '100%': { opacity: '1', transform: 'translateY(0)' },
+            },
+            fadeIn: {
+              '0%': { opacity: '0' },
+              '100%': { opacity: '1' },
+            },
+            lineGrow: {
+              '0%': { width: '0%' },
+              '100%': { width: '100%' },
+            },
+            pulseGlow: {
+              '0%, 100%': { boxShadow: '0 0 20px rgba(124,106,247,0.3)' },
+              '50%': { boxShadow: '0 0 40px rgba(124,106,247,0.6)' },
+            },
+          },
+        }
+      }
+    }
+  </script>
+
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; scroll-behavior: smooth; }
+    body { background: #0a0a0f; color: #e8e8f0; font-family: 'DM Sans', sans-serif; overflow-x: hidden; }
+
+    /* Noise texture overlay */
+    body::before {
+      content: '';
+      position: fixed; inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+      pointer-events: none; z-index: 0; opacity: 0.4;
+    }
+
+    /* Grid background */
+    .grid-bg {
+      background-image:
+        linear-gradient(rgba(124,106,247,0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(124,106,247,0.04) 1px, transparent 1px);
+      background-size: 60px 60px;
+    }
+
+    /* Glow orb */
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(120px);
+      pointer-events: none;
+    }
+
+    /* Custom scrollbar */
+    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar-track { background: #0a0a0f; }
+    ::-webkit-scrollbar-thumb { background: #7c6af7; border-radius: 2px; }
+
+    /* Nav */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      background: rgba(10,10,15,0.85);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid rgba(124,106,247,0.12);
+    }
+
+    /* Animated underline links */
+    .nav-link {
+      position: relative; color: #8888aa; font-family: 'DM Mono', monospace;
+      font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase;
+      transition: color 0.2s;
+    }
+    .nav-link::after {
+      content: ''; position: absolute; bottom: -2px; left: 0; width: 0; height: 1px;
+      background: #7c6af7; transition: width 0.3s ease;
+    }
+    .nav-link:hover { color: #7c6af7; }
+    .nav-link:hover::after { width: 100%; }
+
+    /* Hero */
+    .hero-tag {
+      font-family: 'DM Mono', monospace; font-size: 0.7rem;
+      letter-spacing: 0.2em; color: #7c6af7; text-transform: uppercase;
+    }
+
+    /* Glitch effect on name */
+    .glitch {
+      position: relative; font-family: 'Syne', sans-serif;
+      font-weight: 800; color: #e8e8f0;
+    }
+    .glitch::before, .glitch::after {
+      content: attr(data-text); position: absolute; top: 0; left: 0;
+      width: 100%; height: 100%; opacity: 0;
+    }
+    .glitch:hover::before {
+      opacity: 0.7; color: #7c6af7; clip: rect(0, 900px, 20px, 0);
+      animation: glitch1 0.3s infinite linear;
+    }
+    .glitch:hover::after {
+      opacity: 0.7; color: #4ee6c4; clip: rect(20px, 900px, 40px, 0);
+      animation: glitch2 0.3s infinite linear;
+    }
+    @keyframes glitch1 {
+      0% { transform: translateX(2px); } 50% { transform: translateX(-2px); } 100% { transform: translateX(2px); }
+    }
+    @keyframes glitch2 {
+      0% { transform: translateX(-2px); } 50% { transform: translateX(2px); } 100% { transform: translateX(-2px); }
+    }
+
+    /* Accent line */
+    .accent-line {
+      height: 1px;
+      background: linear-gradient(90deg, #7c6af7, transparent);
+    }
+
+    /* Section label */
+    .section-label {
+      font-family: 'DM Mono', monospace; font-size: 0.65rem;
+      letter-spacing: 0.25em; color: #7c6af7; text-transform: uppercase;
+    }
+
+    /* Cards */
+    .card {
+      background: #111118;
+      border: 1px solid #1e1e2e;
+      transition: border-color 0.3s, transform 0.3s;
+    }
+    .card:hover {
+      border-color: rgba(124,106,247,0.4);
+      transform: translateY(-3px);
+    }
+
+    /* Plan cards */
+    .plan-card {
+      background: #111118; border: 1px solid #1e1e2e;
+      transition: all 0.3s;
+    }
+    .plan-card:hover { border-color: rgba(124,106,247,0.5); }
+    .plan-featured {
+      background: linear-gradient(135deg, #13131f 0%, #1a1535 100%);
+      border: 1px solid rgba(124,106,247,0.45);
+      box-shadow: 0 0 40px rgba(124,106,247,0.1);
+    }
+    .plan-featured:hover { box-shadow: 0 0 60px rgba(124,106,247,0.2); }
+
+    /* Check icon */
+    .check { color: #7c6af7; margin-right: 0.5rem; }
+    .check-dim { color: #4a4a6a; margin-right: 0.5rem; }
+
+    /* Buttons */
+    .btn-primary {
+      background: #7c6af7; color: #fff; font-family: 'DM Mono', monospace;
+      font-size: 0.75rem; letter-spacing: 0.1em; text-transform: uppercase;
+      padding: 0.75rem 1.75rem; border-radius: 4px;
+      transition: background 0.2s, box-shadow 0.2s, transform 0.2s;
+    }
+    .btn-primary:hover {
+      background: #6657e0;
+      box-shadow: 0 0 24px rgba(124,106,247,0.4);
+      transform: translateY(-1px);
+    }
+    .btn-ghost {
+      border: 1px solid #1e1e2e; color: #8888aa; font-family: 'DM Mono', monospace;
+      font-size: 0.75rem; letter-spacing: 0.1em; text-transform: uppercase;
+      padding: 0.75rem 1.75rem; border-radius: 4px;
+      transition: border-color 0.2s, color 0.2s;
+    }
+    .btn-ghost:hover { border-color: #7c6af7; color: #7c6af7; }
+
+    .btn-whatsapp {
+      background: #25d366; color: #fff; font-family: 'DM Mono', monospace;
+      font-size: 0.75rem; letter-spacing: 0.1em; text-transform: uppercase;
+      padding: 0.9rem 2rem; border-radius: 4px;
+      transition: background 0.2s, box-shadow 0.2s, transform 0.2s;
+      display: inline-flex; align-items: center; gap: 0.6rem;
+    }
+    .btn-whatsapp:hover {
+      background: #1ebe5c;
+      box-shadow: 0 0 24px rgba(37,211,102,0.35);
+      transform: translateY(-1px);
+    }
+
+    /* Portfolio image placeholder */
+    .img-placeholder {
+      background: #0e0e18;
+      border: 1px dashed #2a2a3e;
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'DM Mono', monospace; font-size: 0.7rem;
+      color: #4a4a6a; letter-spacing: 0.1em;
+    }
+
+    /* Form */
+    .form-input {
+      background: #111118; border: 1px solid #1e1e2e; color: #e8e8f0;
+      font-family: 'DM Sans', sans-serif; padding: 0.75rem 1rem;
+      border-radius: 4px; width: 100%; outline: none;
+      transition: border-color 0.2s;
+    }
+    .form-input:focus { border-color: rgba(124,106,247,0.6); }
+    .form-input::placeholder { color: #4a4a6a; }
+
+    /* Tag badge */
+    .tag {
+      display: inline-block; font-family: 'DM Mono', monospace;
+      font-size: 0.6rem; letter-spacing: 0.15em; text-transform: uppercase;
+      padding: 0.2rem 0.6rem; border-radius: 2px;
+      background: rgba(124,106,247,0.12); color: #7c6af7;
+      border: 1px solid rgba(124,106,247,0.2);
+    }
+    .tag-teal {
+      background: rgba(78,230,196,0.1); color: #4ee6c4;
+      border-color: rgba(78,230,196,0.2);
+    }
+
+    /* Scroll reveal */
+    .reveal { opacity: 0; transform: translateY(24px); transition: opacity 0.7s ease, transform 0.7s ease; }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid #1e1e2e;
+    }
+
+    /* Testimonial */
+    .testimonial-card {
+      background: linear-gradient(135deg, #111118 0%, #151520 100%);
+      border: 1px solid rgba(124,106,247,0.15);
+      position: relative;
+      overflow: hidden;
+    }
+    .testimonial-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, #7c6af7, transparent);
+    }
+    .testimonial-quote {
+      font-family: 'Syne', sans-serif;
+      font-size: 5rem;
+      line-height: 1;
+      color: rgba(124,106,247,0.15);
+      position: absolute;
+      top: 10px;
+      left: 24px;
+      pointer-events: none;
+    }
+
+    /* Custom project card */
+    .custom-project-card {
+      background: linear-gradient(135deg, rgba(124,106,247,0.04) 0%, rgba(78,230,196,0.04) 100%);
+      border: 1px dashed rgba(124,106,247,0.3);
+      transition: border-color 0.3s, box-shadow 0.3s;
+    }
+    .custom-project-card:hover {
+      border-color: rgba(124,106,247,0.6);
+      box-shadow: 0 0 30px rgba(124,106,247,0.08);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAV -->
+  <nav>
+    <div class="max-w-6xl mx-auto px-6 py-4 flex items-center justify-between">
+      <span class="font-mono text-sm text-accent tracking-widest">GZ<span class="text-text-dim">_dev</span></span>
+      <div class="hidden md:flex items-center gap-8">
+        <a href="#sobre-mi" class="nav-link">Sobre mí</a>
+        <a href="#servicios" class="nav-link">Servicios</a>
+        <a href="#portfolio" class="nav-link">Portfolio</a>
+        <a href="#contacto" class="nav-link">Contacto</a>
+      </div>
+      <a href="#contacto" class="btn-primary text-xs hidden md:block">Trabajemos juntos</a>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+   <!-- nuevo -->
+  <section id="hero" class="relative grid-bg min-h-screen flex flex-col justify-center overflow-hidden pt-20">
+  <div class="orb w-96 h-96 bg-accent opacity-5 -top-20 -right-40"></div>
+  <div class="orb w-64 h-64" style="background:#4ee6c4; opacity:0.03; bottom:10%; left:-5%;"></div>
+
+  <div class="relative z-20 max-w-6xl mx-auto px-6 py-24">
+    <div style="animation: fadeUp 0.6s ease forwards;">
+      <p class="hero-tag mb-6">// Analista de Sistemas · Buenos Aires, AR</p>
+    </div>
+
+    <div class="flex flex-col md:flex-row items-start md:items-center gap-8 mb-10" style="animation: fadeUp 0.7s 0.1s ease forwards;">
+      
+      <div class="relative group">
+        <div class="absolute -inset-1 bg-gradient-to-r from-[#7c6af7] to-[#4ee6c4] rounded-2xl blur opacity-25 group-hover:opacity-50 transition duration-1000"></div>
+        <div class="relative w-32 h-32 md:w-48 md:h-48 rounded-2xl overflow-hidden border border-white/10 bg-surface">
+          <img 
+            src="new_foto_cv.png" 
+            alt="Gianmarco Zodda" 
+            class="w-full h-full object-cover grayscale hover:grayscale-0 transition-all duration-500"
+          >
+        </div>
+      </div>
+
+      <div>
+        <h1 class="glitch text-6xl md:text-8xl leading-none" data-text="Gianmarco">Gianmarco</h1>
+        <h1 class="glitch text-6xl md:text-8xl leading-none" data-text="Zodda." style="color:#7c6af7;">Zodda.</h1>
+      </div>
+    </div>
+
+    <div style="animation: fadeUp 0.7s 0.2s ease forwards;" class="max-w-2xl">
+      <p class="text-xl md:text-2xl text-text leading-relaxed font-light mb-3">
+        Transformo la presencia digital de profesionales y comercios
+      </p>
+      <p class="text-xl md:text-2xl font-semibold" style="color:#7c6af7;">
+        con soluciones ágiles, robustas y pensadas para escalar.
+      </p>
+    </div>
+
+    <div style="animation: fadeUp 0.7s 0.35s ease forwards;" class="mt-4 mb-12">
+      <p class="text-text-dim font-light max-w-xl">
+        No vendo páginas. Entiendo tu negocio, analizo el proceso y construyo la solución correcta. Sin humo.
+      </p>
+    </div>
+
+    <div style="animation: fadeUp 0.7s 0.45s ease forwards;" class="flex flex-wrap gap-4">
+      <a href="#servicios" class="btn-primary">Ver planes</a>
+      <a href="#portfolio" class="btn-ghost">Ver portfolio</a>
+    </div>
+
+    <div style="animation: fadeUp 0.7s 0.6s ease forwards;" class="mt-20 flex flex-wrap gap-12">
+      <div>
+        <p class="text-3xl font-display font-bold text-text">5+</p>
+        <p class="text-text-dim text-sm font-mono mt-1">Proyectos entregados</p>
+      </div>
+      <div>
+        <p class="text-3xl font-display font-bold text-text">3+</p>
+        <p class="text-text-dim text-sm font-mono mt-1">Años de experiencia</p>
+      </div>
+      <div>
+        <p class="text-3xl font-display font-bold text-text">IT</p>
+        <p class="text-text-dim text-sm font-mono mt-1">Governance · Zurich Santander</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 opacity-40">
+    <span class="font-mono text-xs text-text-dim tracking-widest">scroll</span>
+    <div class="w-px h-12 bg-gradient-to-b from-[#7c6af7] to-transparent"></div>
+  </div>
+</section>
+
+
+  <!-- SOBRE MÍ -->
+  <section id="sobre-mi" class="py-28 relative">
+    <div class="max-w-6xl mx-auto px-6">
+      <div class="reveal mb-16">
+        <p class="section-label mb-3">01 — Sobre mí</p>
+        <div class="accent-line w-16 mb-8"></div>
+      </div>
+
+      <div class="grid md:grid-cols-2 gap-16 items-start">
+        <div class="reveal">
+          <h2 class="font-display text-4xl font-bold mb-6">Primero entiendo<br/><span style="color:#7c6af7;">el negocio.</span><br/>Después programo.</h2>
+          <p class="text-text-dim leading-relaxed mb-5">
+            Soy Analista de Sistemas graduado del Instituto de Tecnología ORT, con foco en programación, análisis de datos y crear soluciones a medida. Mi día a día como <strong class="text-text">IT Governance Analyst en Zurich Santander</strong> me entrenó para ver sistemas donde otros ven problemas.
+          </p>
+          <p class="text-text-dim leading-relaxed mb-5">
+            Antes de escribir una línea de código, mapeo el proceso de negocio. Eso me permite construir soluciones que no solo funcionan hoy, sino que escalan mañana.
+          </p>
+          <p class="text-text-dim leading-relaxed">
+            Trabajo con stack moderno, buenas prácticas de arquitectura y entregas evolutivas. No desaparezco después de vender el producto.
+          </p>
+        </div>
+
+        <div class="reveal space-y-4">
+          <!-- Skills cards -->
+          <div class="card rounded p-5">
+            <div class="flex items-center gap-3 mb-2">
+              <span class="text-accent text-lg">⚙</span>
+              <p class="font-display font-semibold text-text">IT Governance</p>
+            </div>
+            <p class="text-text-dim text-sm">Marco regulatorio, análisis de riesgo y alineación tecnológica con objetivos de negocio.</p>
+          </div>
+          <div class="card rounded p-5">
+            <div class="flex items-center gap-3 mb-2">
+              <span class="text-accent text-lg">🖥</span>
+              <p class="font-display font-semibold text-text">Desarrollo Web Full-Stack</p>
+            </div>
+            <p class="text-text-dim text-sm">React, Node.js, Nex, Java, Python, bases de datos relacionales y no relacionales. Arquitectura limpia desde el día uno.</p>
+          </div>
+          <div class="card rounded p-5">
+            <div class="flex items-center gap-3 mb-2">
+              <span class="text-accent text-lg">📊</span>
+              <p class="font-display font-semibold text-text">Análisis de Datos</p>
+            </div>
+            <p class="text-text-dim text-sm">Power BI, modelado de datos y dashboards ejecutivos que permiten tomar decisiones, no solo ver números.</p>
+          </div>
+          <div class="card rounded p-5">
+            <div class="flex items-center gap-3 mb-2">
+              <span class="text-accent text-lg">📱</span>
+              <p class="font-display font-semibold text-text">Mobile Development</p>
+            </div>
+            <p class="text-text-dim text-sm">React Native & Kotlin para aplicaciones cross-platform con UX cuidada y performance real.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SERVICIOS & PLANES -->
+  <section id="servicios" class="py-28 relative">
+    <div class="max-w-6xl mx-auto px-6">
+      <div class="reveal mb-16">
+        <p class="section-label mb-3">02 — Servicios</p>
+        <div class="accent-line w-16 mb-8"></div>
+        <h2 class="font-display text-4xl font-bold">Planes diseñados para<br/><span style="color:#7c6af7;">hacerte crecer.</span></h2>
+        <p class="text-text-dim mt-4 max-w-lg">Elegí el plan que mejor se adapte a tu negocio. Todos incluyen diseño premium, soporte y hosting.</p>
+      </div>
+
+      <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
+
+        <!-- PLAN PRESENCIA -->
+        <div class="plan-card rounded-lg p-8 reveal flex flex-col">
+          <div class="mb-6">
+            <span class="tag mb-4 inline-block">Plan Presencia</span>
+            <p class="font-display text-3xl font-bold text-text mt-4">$150.000</p>
+            <p class="text-text-dim text-sm font-mono mt-1">Implementación</p>
+            <p class="font-display text-lg font-semibold text-text mt-3">+ $15.000<span class="text-text-dim text-sm font-normal font-mono"> / mes</span></p>
+          </div>
+          <div class="accent-line mb-6"></div>
+          <p class="text-text-dim text-xs mb-5 font-mono" style="letter-spacing:0.05em;">IDEAL PARA ARRANCAR</p>
+          <ul class="space-y-3 mb-8 flex-grow">
+            <li class="text-sm text-text flex items-start"><span class="check">✓</span> Landing page profesional</li>
+            <li class="text-sm text-text flex items-start"><span class="check">✓</span> Diseño 100% responsive</li>
+            <li class="text-sm text-text flex items-start"><span class="check">✓</span> Formulario directo a WhatsApp</li>
+            <li class="text-sm text-text flex items-start"><span class="check">✓</span> Integración con redes sociales</li>
+            <li class="text-sm text-text flex items-start"><span class="check">✓</span> Hosting incluido (online 24/7)</li>
+            <li class="text-sm text-text flex items-start"><span class="check">✓</span> Certificado de seguridad (SSL)</li>
+            <li class="text-sm text-text flex items-start"><span class="check">✓</span> 1 revisión de diseño</li>
+            <li class="text-sm text-text-dim flex items-start"><span class="check-dim">–</span> Dominio propio</li>
+            <li class="text-sm text-text-dim flex items-start"><span class="check-dim">–</span> Correos corporativos</li>
+          </ul>
+          <a href="#contacto" class="btn-ghost block text-center">Elegir Presencia</a>
+        </div>
+
+        <!-- PLAN PROFESIONAL (POPULAR) -->
+        <div class="plan-featured rounded-lg p-8 reveal flex flex-col">
+          <div class="flex items-start justify-between mb-6">
+            <div>
+              <span class="tag mb-4 inline-block" style="background:rgba(124,106,247,0.2);">Plan Profesional</span>
+              <p class="font-display text-3xl font-bold text-text mt-4">$280.000</p>
+              <p class="text-text-dim text-sm font-mono mt-1">Implementación</p>
+              <p class="font-display text-lg font-semibold text-text mt-3">+ $25.000<span class="text-text-dim text-sm font-normal font-mono"> / mes</span></p>
+            </div>
+            <span style="background:#7c6af7; color:#fff; font-family:'DM Mono',monospace; font-size:0.6rem; letter-spacing:0.1em; padding:0.25rem 0.6rem; border-radius:2px; text-transform:uppercase;">Popular</span>
+          </div>
+          <div style="height:1px; background: linear-gradient(90deg, #7c6af7, transparent); margin-bottom:1.5rem;"></div>
+          <p class="text-text-dim text-xs mb-5 font-mono" style="letter-spacing:0.05em;">TU NEGOCIO, EN SERIO</p>
+          <ul class="space-y-3 mb-8 flex-grow">
+            <li class="text-sm text-text flex items-start"><span class="check">✓</span> Sitio web multi-sección</li>
+            <li class="text-sm text-text flex items-start"><span class="check">✓</span> Dominio .com.ar incluido (1er año)</li>
+            <li class="text-sm text-text flex items-start"><span class="check">✓</span> Formulario a WhatsApp + Email</li>
+            <li class="text-sm text-text flex items-start"><span class="check">✓</span> Hasta 2 correos corporativos</li>
+            <li class="text-sm text-text flex items-start"><span class="check">✓</span> Google Maps integrado</li>
+            <li class="text-sm text-text flex items-start"><span class="check">✓</span> Hosting incluido (online 24/7)</li>
+            <li class="text-sm text-text flex items-start"><span class="check">✓</span> Certificado de seguridad (SSL)</li>
+            <li class="text-sm text-text flex items-start"><span class="check">✓</span> Soporte prioritario</li>
+            <li class="text-sm text-text flex items-start"><span class="check">✓</span> 3 revisiones de diseño</li>
+            <li class="text-sm text-text-dim flex items-start"><span class="check-dim">–</span> Base de datos</li>
+            <li class="text-sm text-text-dim flex items-start"><span class="check-dim">–</span> Pasarela de pagos</li>
+          </ul>
+          <a href="#contacto" class="btn-primary block text-center">Elegir Profesional</a>
+        </div>
+
+        <!-- PLAN BUSINESS -->
+        <div class="plan-card rounded-lg p-8 reveal flex flex-col" style="border-color: rgba(78,230,196,0.25);">
+          <div class="mb-6">
+            <span class="tag mb-4 inline-block" style="color:#4ee6c4; border-color:rgba(78,230,196,0.3); background:rgba(78,230,196,0.08);">Plan Business</span>
+            <p class="font-display text-3xl font-bold text-text mt-4">$550.000</p>
+            <p class="text-text-dim text-sm font-mono mt-1">Implementación</p>
+            <p class="font-display text-lg font-semibold text-text mt-3">+ $45.000<span class="text-text-dim text-sm font-normal font-mono"> / mes</span></p>
+          </div>
+          <div class="accent-line mb-6" style="background: linear-gradient(90deg, #4ee6c4, transparent);"></div>
+          <p class="text-text-dim text-xs mb-5 font-mono" style="letter-spacing:0.05em;">ESCALAR SIN LÍMITES</p>
+          <ul class="space-y-3 mb-8 flex-grow">
+            <li class="text-sm text-text flex items-start"><span class="check" style="color:#4ee6c4;">✓</span> Todo lo del Plan Profesional</li>
+            <li class="text-sm text-text flex items-start"><span class="check" style="color:#4ee6c4;">✓</span> Base de datos dinámica</li>
+            <li class="text-sm text-text flex items-start"><span class="check" style="color:#4ee6c4;">✓</span> Panel de gestión de contenido</li>
+            <li class="text-sm text-text flex items-start"><span class="check" style="color:#4ee6c4;">✓</span> Sistema de usuarios con roles</li>
+            <li class="text-sm text-text flex items-start"><span class="check" style="color:#4ee6c4;">✓</span> Integración Mercado Pago</li>
+            <li class="text-sm text-text flex items-start"><span class="check" style="color:#4ee6c4;">✓</span> Módulo analítico para administradores</li>
+            <li class="text-sm text-text flex items-start"><span class="check" style="color:#4ee6c4;">✓</span> Mejoras periódicas</li>
+          </ul>
+          <a href="#contacto" class="btn-ghost block text-center" style="border-color:#4ee6c4; color:#4ee6c4;">Elegir Business</a>
+        </div>
+
+      </div>
+
+      <!-- PROYECTO A MEDIDA -->
+      <div class="reveal">
+        <div class="custom-project-card rounded-lg p-8 md:p-10 flex flex-col md:flex-row items-center gap-8">
+          <div class="flex-shrink-0">
+            <div class="w-16 h-16 rounded-2xl flex items-center justify-center text-3xl mx-auto md:mx-0" style="background:linear-gradient(135deg, rgba(124,106,247,0.15), rgba(78,230,196,0.15));">
+              🔮
+            </div>
+          </div>
+          <div class="flex-grow text-center md:text-left">
+            <h3 class="font-display text-2xl font-bold text-text mb-2">¿Tu proyecto es más grande?</h3>
+            <p class="text-text-dim text-sm leading-relaxed max-w-xl">
+              Cada negocio es único. Si ningún plan encaja con lo que necesitás, armamos una solución 100% a medida.
+              Apps mobile, integraciones complejas, sistemas de reservas, dashboards analíticos — lo que tu negocio necesite.
+            </p>
+          </div>
+          <div class="flex-shrink-0">
+            <a href="#contacto" class="btn-primary whitespace-nowrap">Hablemos de tu proyecto</a>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- PORTFOLIO -->
+  <section id="portfolio" class="py-28 relative">
+    <div class="max-w-6xl mx-auto px-6">
+      <div class="reveal mb-16">
+        <p class="section-label mb-3">03 — Portfolio</p>
+        <div class="accent-line w-16 mb-6"></div>
+        <h2 class="font-display text-4xl font-bold">Soluciones<br/><span style="color:#7c6af7;">que ya funcionan.</span></h2>
+      </div>
+
+      <div class="grid md:grid-cols-2 gap-6">
+
+        <!-- Proyecto 1: E-commerce Italia -->
+     <div class="card rounded-lg overflow-hidden reveal md:col-span-2">
+        <div class="h-64 overflow-hidden border-b border-border">
+          <img 
+            src="pulperia.png" 
+            alt="E-commerce Italia" 
+            class="w-full h-full object-cover object-top hover:scale-105 transition-transform duration-500"
+          >
+        </div>
+
+        <div class="p-7">
+          <div class="flex flex-wrap items-center gap-3 mb-4">
+            <span class="tag">E-commerce</span>
+            <span class="tag">Full-Stack</span>
+            <span class="tag tag-teal">Internacional</span>
+          </div>
+          <h3 class="font-display text-xl font-bold text-text mb-2">Plataforma E-commerce Internacional</h3>
+          <p class="text-text-dim text-sm leading-relaxed mb-5">
+            Sistema de comercio electrónico escalable diseñado para operar en el mercado italiano. Incluye gestión de base de datos relacional, catálogo de productos, carrito de compras y panel de administración. Arquitectura pensada para soportar carga real sin refactoring posterior.
+          </p>
+          <a href="https://github.com/GianmarcoZodda/ecommerce_italia" target="_blank" class="btn-ghost inline-flex items-center gap-2 text-xs">
+            <svg width="14" height="14" fill="currentColor" viewBox="0 0 24 24"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.3 3.44 9.8 8.2 11.38.6.1.82-.26.82-.58v-2.03c-3.34.73-4.04-1.61-4.04-1.61-.54-1.37-1.33-1.74-1.33-1.74-1.08-.74.08-.72.08-.72 1.2.08 1.83 1.23 1.83 1.23 1.06 1.82 2.8 1.29 3.48.99.1-.77.41-1.29.75-1.59-2.66-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.12-.3-.54-1.52.12-3.17 0 0 1.01-.32 3.3 1.23a11.5 11.5 0 013-.4c1.02.004 2.04.14 3 .4 2.28-1.55 3.29-1.23 3.29-1.23.66 1.65.24 2.87.12 3.17.77.84 1.23 1.91 1.23 3.22 0 4.61-2.81 5.62-5.48 5.92.43.37.82 1.1.82 2.22v3.29c0 .32.22.69.83.57C20.57 21.8 24 17.3 24 12c0-6.63-5.37-12-12-12z"/></svg>
+            Ver Código en GitHub
+          </a>
+        </div>
+      </div>
+
+        <!-- Proyecto 2: Sistema de Cine -->
+       <div class="card rounded-lg overflow-hidden reveal">
+        <div class="h-48 overflow-hidden border-b border-border bg-surface">
+          <img 
+            src="cine.png" 
+            alt="Sistema de Gestión de Cine" 
+            class="w-full h-full object-cover object-center hover:scale-105 transition-transform duration-500"
+          >
+        </div>
+
+        <div class="p-6">
+          <div class="flex flex-wrap gap-2 mb-3">
+            <span class="tag">Gestión</span>
+            <span class="tag">Backend</span>
+          </div>
+          <h3 class="font-display text-lg font-bold text-text mb-2">Sistema de Gestión de Cine</h3>
+          <p class="text-text-dim text-sm leading-relaxed mb-4">
+            Sistema integral para gestión de funciones, reservas y control de sala. Modelado de base de datos normalizado y lógica de negocio robusta para operaciones en tiempo real.
+          </p>
+          <a href="https://github.com/GianmarcoZodda/Cine" target="_blank" class="btn-ghost inline-flex items-center gap-2 text-xs">
+            <svg width="14" height="14" fill="currentColor" viewBox="0 0 24 24"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.3 3.44 9.8 8.2 11.38.6.1.82-.26.82-.58v-2.03c-3.34.73-4.04-1.61-4.04-1.61-.54-1.37-1.33-1.74-1.33-1.74-1.08-.74.08-.72.08-.72 1.2.08 1.83 1.23 1.83 1.23 1.06 1.82 2.8 1.29 3.48.99.1-.77.41-1.29.75-1.59-2.66-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.12-.3-.54-1.52.12-3.17 0 0 1.01-.32 3.3 1.23a11.5 11.5 0 013-.4c1.02.004 2.04.14 3 .4 2.28-1.55 3.29-1.23 3.29-1.23.66 1.65.24 2.87.12 3.17.77.84 1.23 1.91 1.23 3.22 0 4.61-2.81 5.62-5.48 5.92.43.37.82 1.1.82 2.22v3.29c0 .32.22.69.83.57C20.57 21.8 24 17.3 24 12c0-6.63-5.37-12-12-12z"/></svg>
+            Ver Código en GitHub
+          </a>
+        </div>
+      </div>
+
+  <!-- Proyecto 3: Brisa App -->
+  <div class="card rounded-lg overflow-hidden reveal" style="animation-delay:0.1s;">   
+    <div class="h-48 overflow-hidden border-b border-border bg-surface flex justify-center items-center">
+      <img 
+        src="brisa_dark.png" 
+        alt="Brisa — App Mobile con IA" 
+        class="w-full h-full object-cover object-center hover:scale-105 transition-transform duration-500"
+      >
+    </div>
+
+    <div class="p-6">
+      <div class="flex flex-wrap gap-2 mb-3">
+        <span class="tag">Mobile</span>
+        <span class="tag">React Native</span>
+        <span class="tag tag-teal">AI</span>
+      </div>
+      <h3 class="font-display text-lg font-bold text-text mb-2">Brisa — App Mobile con IA</h3>
+      <p class="text-text-dim text-sm leading-relaxed mb-4">
+        Aplicación mobile desarrollada en React Native con integración de inteligencia artificial. Interfaz optimizada para UX fluida en iOS y Android desde una sola base de código.
+      </p>
+      <a href="https://github.com/GianmarcoZodda/Brisa-React-Native" target="_blank" class="btn-ghost inline-flex items-center gap-2 text-xs">
+        <svg width="14" height="14" fill="currentColor" viewBox="0 0 24 24"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.3 3.44 9.8 8.2 11.38.6.1.82-.26.82-.58v-2.03c-3.34.73-4.04-1.61-4.04-1.61-.54-1.37-1.33-1.74-1.33-1.74-1.08-.74.08-.72.08-.72 1.2.08 1.83 1.23 1.83 1.23 1.06 1.82 2.8 1.29 3.48.99.1-.77.41-1.29.75-1.59-2.66-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.12-.3-.54-1.52.12-3.17 0 0 1.01-.32 3.3 1.23a11.5 11.5 0 013-.4c1.02.004 2.04.14 3 .4 2.28-1.55 3.29-1.23 3.29-1.23.66 1.65.24 2.87.12 3.17.77.84 1.23 1.91 1.23 3.22 0 4.61-2.81 5.62-5.48 5.92.43.37.82 1.1.82 2.22v3.29c0 .32.22.69.83.57C20.57 21.8 24 17.3 24 12c0-6.63-5.37-12-12-12z"/></svg>
+        Ver Código en GitHub
+      </a>
+    </div>
+  </div>
+
+  <!-- Proyecto 4: Inmobiliaria -->
+  <div class="card rounded-lg overflow-hidden reveal">
+    
+    <div class="h-48 overflow-hidden border-b border-border bg-surface">
+      <img 
+        src="mattone.png" 
+        alt="Dashboard Power BI Inmobiliaria" 
+        class="w-full h-full object-cover object-center hover:scale-105 transition-transform duration-500"
+      >
+    </div>
+
+    <div class="p-6">
+      <div class="flex flex-wrap gap-2 mb-3">
+        <span class="tag">Power BI</span>
+        <span class="tag">Análisis</span>
+        <span class="tag tag-teal">Real Estate</span>
+      </div>
+      <h3 class="font-display text-lg font-bold text-text mb-2">Solución Analítica — Inmobiliaria</h3>
+      <p class="text-text-dim text-sm leading-relaxed mb-4">
+        Dashboard ejecutivo en Power BI para análisis de cartera de propiedades, tendencias de mercado y métricas de performance comercial. Modelo de datos optimizado para reportes dinámicos.
+      </p>
+      <span class="inline-flex items-center gap-2 text-xs text-text-dim font-mono border border-border rounded px-3 py-2">
+        <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+          <path d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
+        </svg>
+        Power BI — sin repositorio público
+      </span>
+    </div>
+  </div>
+
+    <!-- Proyecto 5: Tarjetas de crédito -->
+    <div class="card rounded-lg overflow-hidden reveal" style="animation-delay:0.1s;">
+      
+      <div class="h-48 overflow-hidden border-b border-border bg-surface">
+        <img 
+          src="credit_Card.png" 
+          alt="Dashboard Fintech — Tarjetas de Crédito" 
+          class="w-full h-full object-cover object-center hover:scale-105 transition-transform duration-500"
+        >
+      </div>
+
+      <div class="p-6">
+        <div class="flex flex-wrap gap-2 mb-3">
+          <span class="tag">Power BI</span>
+          <span class="tag">Análisis</span>
+          <span class="tag tag-teal">Fintech</span>
+        </div>
+        <h3 class="font-display text-lg font-bold text-text mb-2">Solución Analítica — Tarjetas de Crédito</h3>
+        <p class="text-text-dim text-sm leading-relaxed mb-4">
+          Análisis de comportamiento de cartera crediticia con segmentación de usuarios, detección de patrones de consumo y visualizaciones ejecutivas para toma de decisiones financieras.
+        </p>
+        <span class="inline-flex items-center gap-2 text-xs text-text-dim font-mono border border-border rounded px-3 py-2">
+          <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+            <path d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
+          </svg>
+          Power BI — sin repositorio público
+        </span>
+      </div>
+    </div>
+
+       <!-- Proyecto 6: Retail -->
+        <div class="card rounded-lg overflow-hidden reveal" style="animation-delay:0.1s;">
+          <div class="h-48 overflow-hidden border-b border-border bg-surface">
+            <img 
+              src="dashboard.png" 
+              alt="Dashboard Retail — Analisis de Ventas Contoso Group" 
+              class="w-full h-full object-cover object-center hover:scale-105 transition-transform duration-500"
+            >
+          </div>
+
+          <div class="p-6">
+            <div class="flex flex-wrap gap-2 mb-3">
+              <span class="tag">Qlik</span>
+              <span class="tag">Análisis</span>
+              <span class="tag tag-teal">Retail</span>
+            </div>
+
+            <h3 class="font-display text-lg font-bold text-text mb-2">Solución Analítica — Análisis de Ventas Contoso</h3>
+            <p class="text-text-dim text-sm leading-relaxed mb-4">
+              Análisis de de ventas segregado por tiempo, secto y clientes; evaluado a través del tiempo con el fin de identificar cuellos de botella y aspectos de mejora, además de realizar un relevamiento de la situación actual.
+            </p>
+
+            <span class="inline-flex items-center gap-2 text-xs text-text-dim font-mono border border-border rounded px-3 py-2">
+              <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+                <path d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
+              </svg>
+              Qlik — sin repositorio público
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- CONTACTO -->
+  <section id="contacto" class="py-28 relative" style="background: linear-gradient(180deg, #0a0a0f 0%, #0d0d1a 100%);">
+    <div class="orb w-96 h-96 bg-accent opacity-8 bottom-0 right-0" style="opacity:0.07;"></div>
+    <div class="max-w-6xl mx-auto px-6 relative z-10">
+      <div class="reveal mb-16">
+        <p class="section-label mb-3">04 — Contacto</p>
+        <div class="accent-line w-16 mb-6"></div>
+        <h2 class="font-display text-4xl font-bold">¿Tenés un proyecto?<br/><span style="color:#7c6af7;">Hablemos.</span></h2>
+        <p class="text-text-dim mt-4 max-w-lg">Sin formularios eternos. Contame qué necesitás y te respondo con una propuesta concreta.</p>
+      </div>
+
+      <div class="grid md:grid-cols-2 gap-12 items-start">
+
+        <!-- Formulario -->
+        <div class="reveal">
+          <form onsubmit="handleForm(event)" class="space-y-4">
+            <div class="grid grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-mono text-text-dim mb-2 tracking-widest uppercase">Nombre</label>
+                <input type="text" id="nombre" class="form-input" placeholder="Tu nombre" />
+              </div>
+              <div>
+                <label class="block text-xs font-mono text-text-dim mb-2 tracking-widest uppercase">Email</label>
+                <input type="email" id="email" class="form-input" placeholder="tu@email.com" />
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-mono text-text-dim mb-2 tracking-widest uppercase">¿Qué necesitás?</label>
+              <select id="servicio" class="form-input" style="cursor:pointer;">
+                <option value="" style="background:#111118;">Seleccioná una opción</option>
+                <option value="presencia" style="background:#111118;">Plan Presencia — Landing Page</option>
+                <option value="profesional" style="background:#111118;">Plan Profesional — Sitio Multi-sección</option>
+                <option value="business" style="background:#111118;">Plan Business — Sistema Completo</option>
+                <option value="medida" style="background:#111118;">Proyecto a medida</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-mono text-text-dim mb-2 tracking-widest uppercase">Mensaje</label>
+              <textarea id="mensaje" rows="4" class="form-input" style="resize:none;" placeholder="Contame brevemente tu proyecto o negocio..."></textarea>
+            </div>
+            <button type="submit" class="btn-primary w-full text-center">Enviar consulta</button>
+          </form>
+          <div id="form-success" class="hidden mt-4 p-4 rounded border border-accent" style="background:rgba(124,106,247,0.1);">
+            <p class="text-accent font-mono text-sm">✓ Mensaje enviado. Te respondo en menos de 24 hs.</p>
+          </div>
+        </div>
+
+        <!-- CTA WhatsApp + info -->
+        <div class="reveal space-y-6" style="animation-delay:0.15s;">
+          <div class="card rounded-lg p-6">
+            <p class="text-text-dim text-sm mb-4">¿Preferís hablar directo? Sin formularios, sin esperas.</p>
+            <a
+              href="https://wa.me/5491138922902?text=Hola%20Gianmarco,%20vi%20tu%20portfolio%20y%20me%20interesa%20saber%20m%C3%A1s%20sobre%20tus%20servicios."
+              target="_blank"
+              class="btn-whatsapp w-full justify-center"
+            >
+              <svg width="18" height="18" fill="currentColor" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+              Hablemos por WhatsApp
+            </a>
+          </div>
+
+          <div class="card rounded-lg p-6 space-y-4">
+            <div class="flex items-center gap-3">
+              <div style="width:8px;height:8px;background:#25d366;border-radius:50%;flex-shrink:0;box-shadow:0 0 8px #25d366;"></div>
+              <p class="text-sm text-text-dim font-mono">Disponible para nuevos proyectos</p>
+            </div>
+            <div class="flex items-center gap-3">
+              <span style="color:#7c6af7;">📍</span>
+              <p class="text-sm text-text-dim">Buenos Aires, Argentina — trabajo remoto</p>
+            </div>
+            <div class="flex items-center gap-3">
+              <span style="color:#7c6af7;">⏱</span>
+              <p class="text-sm text-text-dim">Respuesta en menos de 24 hs hábiles</p>
+            </div>
+           <div class="flex items-center gap-3">
+          <span style="color:#7c6af7; display: flex; align-items: center;">
+            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.042-1.416-4.042-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/>
+            </svg>
+          </span>
+          <a href="https://github.com/GianmarcoZodda" target="_blank" class="text-sm font-mono" style="color:#7c6af7; text-decoration: none;">
+            github.com/GianmarcoZodda
+          </a>
+        </div>
+
+        <div class="flex items-center gap-3" style="margin-top: 8px;">
+          <span style="color:#7c6af7; display: flex; align-items: center;">
+            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"/>
+            </svg>
+          </span>
+          <a href="https://www.linkedin.com/in/gianmarcozodda" target="_blank" class="text-sm font-mono" style="color:#7c6af7; text-decoration: none;">
+            linkedin.com/gianmarcozodda
+          </a>
+        </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="py-8">
+    <div class="max-w-6xl mx-auto px-6 flex flex-col md:flex-row items-center justify-between gap-4">
+      <span class="font-mono text-sm text-muted">© 2026 Gianmarco Zodda</span>
+      <span class="font-mono text-xs text-muted tracking-widest">ANALISTA DE SISTEMAS · IT GOVERNANCE · DESARROLLO DIGITAL</span>
+      <a href="https://github.com/GianmarcoZodda" target="_blank" class="font-mono text-xs text-muted hover:text-accent transition-colors">GitHub ↗</a>
+      <a href="https://www.linkedin.com/in/gianmarcozodda"" target="_blank" class="font-mono text-xs text-muted hover:text-accent transition-colors">Linkedin ↗</a>
+    </div>
+  </footer>
+
+  <script>
+    // Scroll reveal
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry, i) => {
+        if (entry.isIntersecting) {
+          const delay = entry.target.dataset.delay || 0;
+          setTimeout(() => entry.target.classList.add('visible'), delay * 100);
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.1 });
+
+    document.querySelectorAll('.reveal').forEach((el, i) => {
+      observer.observe(el);
+    });
+
+    // Form
+    function handleForm(e) {
+      e.preventDefault();
+      const nombre = document.getElementById('nombre').value;
+      const email = document.getElementById('email').value;
+      const servicio = document.getElementById('servicio').value;
+      const mensaje = document.getElementById('mensaje').value;
+
+      if (!nombre || !email || !mensaje) {
+        alert('Completá los campos requeridos.');
+        return;
+      }
+
+      // Build WhatsApp message as fallback
+      const text = encodeURIComponent(
+        `Hola Gianmarco, te escribo desde tu portfolio.\n\nNombre: ${nombre}\nEmail: ${email}\nServicio: ${servicio || 'No especificado'}\n\n${mensaje}`
+      );
+      window.open(`https://wa.me/5491138922902?text=${text}`, '_blank');
+
+      document.getElementById('form-success').classList.remove('hidden');
+      e.target.reset();
+    }
+  </script>
+
+</body>
+</html>
