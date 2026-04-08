@@ -291,6 +291,28 @@
       border-color: rgba(124,106,247,0.6);
       box-shadow: 0 0 30px rgba(124,106,247,0.08);
     }
+
+    /* Mobile responsive overrides */
+    @media (max-width: 639px) {
+      .glitch {
+        font-size: 2.25rem !important; /* text-4xl = 36px */
+      }
+      .hero-subtitle {
+        font-size: 1rem !important;
+      }
+      .form-grid-responsive {
+        grid-template-columns: 1fr !important;
+      }
+      .stats-section {
+        gap: 1.5rem !important;
+        margin-top: 2rem !important;
+      }
+    }
+    @media (min-width: 640px) and (max-width: 767px) {
+      .glitch {
+        font-size: 3.75rem !important; /* text-6xl */
+      }
+    }
   </style>
 </head>
 <body>
@@ -306,8 +328,26 @@
         <a href="#contacto" class="nav-link">Contacto</a>
       </div>
       <a href="#contacto" class="btn-primary text-xs hidden md:block">Trabajemos juntos</a>
+      <!-- Mobile hamburger -->
+      <button id="menu-toggle" class="md:hidden flex flex-col gap-1.5 p-2 z-50" aria-label="Menú">
+        <span class="block w-6 h-0.5 bg-text transition-all duration-300" id="bar1"></span>
+        <span class="block w-6 h-0.5 bg-text transition-all duration-300" id="bar2"></span>
+        <span class="block w-6 h-0.5 bg-text transition-all duration-300" id="bar3"></span>
+      </button>
     </div>
   </nav>
+
+  <!-- Mobile menu overlay -->
+  <div id="mobile-menu" class="fixed inset-0 z-[99] hidden" style="background:rgba(10,10,15,0.97); backdrop-filter:blur(20px);">
+    <button class="absolute top-5 right-6 text-text text-3xl font-light p-2" onclick="closeMobileMenu()" aria-label="Cerrar">✕</button>
+    <div class="flex flex-col items-center justify-center h-full gap-8">
+      <a href="#sobre-mi" class="nav-link text-xl" onclick="closeMobileMenu()">Sobre mí</a>
+      <a href="#servicios" class="nav-link text-xl" onclick="closeMobileMenu()">Servicios</a>
+      <a href="#portfolio" class="nav-link text-xl" onclick="closeMobileMenu()">Portfolio</a>
+      <a href="#contacto" class="nav-link text-xl" onclick="closeMobileMenu()">Contacto</a>
+      <a href="#contacto" class="btn-primary mt-4" onclick="closeMobileMenu()">Trabajemos juntos</a>
+    </div>
+  </div>
 
   <!-- HERO -->
    <!-- nuevo -->
@@ -334,16 +374,16 @@
       </div>
 
       <div>
-        <h1 class="glitch text-6xl md:text-8xl leading-none" data-text="Gianmarco">Gianmarco</h1>
-        <h1 class="glitch text-6xl md:text-8xl leading-none" data-text="Zodda." style="color:#7c6af7;">Zodda.</h1>
+        <h1 class="glitch text-4xl sm:text-6xl md:text-8xl leading-none" data-text="Gianmarco">Gianmarco</h1>
+        <h1 class="glitch text-4xl sm:text-6xl md:text-8xl leading-none" data-text="Zodda." style="color:#7c6af7;">Zodda.</h1>
       </div>
     </div>
 
     <div style="animation: fadeUp 0.7s 0.2s ease forwards;" class="max-w-2xl">
-      <p class="text-xl md:text-2xl text-text leading-relaxed font-light mb-3">
+      <p class="text-base sm:text-xl md:text-2xl text-text leading-relaxed font-light mb-3">
         Transformo la presencia digital de profesionales y comercios
       </p>
-      <p class="text-xl md:text-2xl font-semibold" style="color:#7c6af7;">
+      <p class="text-base sm:text-xl md:text-2xl font-semibold" style="color:#7c6af7;">
         con soluciones ágiles, robustas y pensadas para escalar.
       </p>
     </div>
@@ -359,7 +399,7 @@
       <a href="#portfolio" class="btn-ghost">Ver portfolio</a>
     </div>
 
-    <div style="animation: fadeUp 0.7s 0.6s ease forwards;" class="mt-20 flex flex-wrap gap-12">
+    <div style="animation: fadeUp 0.7s 0.6s ease forwards;" class="mt-12 sm:mt-20 flex flex-wrap gap-6 sm:gap-12">
       <div>
         <p class="text-3xl font-display font-bold text-text">5+</p>
         <p class="text-text-dim text-sm font-mono mt-1">Proyectos entregados</p>
@@ -754,7 +794,7 @@
         <!-- Formulario -->
         <div class="reveal">
           <form onsubmit="handleForm(event)" class="space-y-4">
-            <div class="grid grid-cols-2 gap-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label class="block text-xs font-mono text-text-dim mb-2 tracking-widest uppercase">Nombre</label>
                 <input type="text" id="nombre" class="form-input" placeholder="Tu nombre" />
@@ -865,7 +905,7 @@
       observer.observe(el);
     });
 
-    // Form
+    // Form — sends email via formsubmit.co
     function handleForm(e) {
       e.preventDefault();
       const nombre = document.getElementById('nombre').value;
@@ -878,14 +918,57 @@
         return;
       }
 
-      // Build WhatsApp message as fallback
-      const text = encodeURIComponent(
-        `Hola Gianmarco, te escribo desde tu portfolio.\n\nNombre: ${nombre}\nEmail: ${email}\nServicio: ${servicio || 'No especificado'}\n\n${mensaje}`
-      );
-      window.open(`https://wa.me/5491138922902?text=${text}`, '_blank');
+      // Disable button while sending
+      const btn = e.target.querySelector('button[type="submit"]');
+      const originalText = btn.textContent;
+      btn.textContent = 'Enviando...';
+      btn.disabled = true;
 
-      document.getElementById('form-success').classList.remove('hidden');
-      e.target.reset();
+      // Send email to zoddagj@gmail.com via formsubmit.co
+      fetch('https://formsubmit.co/ajax/zoddagj@gmail.com', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Accept': 'application/json'
+        },
+        body: JSON.stringify({
+          Nombre: nombre,
+          Email: email,
+          Servicio: servicio || 'No especificado',
+          Mensaje: mensaje,
+          _subject: 'Nueva consulta desde portfolio — ' + (servicio || 'General'),
+          _captcha: 'false',
+          _template: 'table'
+        })
+      })
+      .then(response => response.json())
+      .then(data => {
+        document.getElementById('form-success').classList.remove('hidden');
+        e.target.reset();
+        btn.textContent = originalText;
+        btn.disabled = false;
+      })
+      .catch(error => {
+        // Fallback: open WhatsApp if email fails
+        const text = encodeURIComponent(
+          `Hola Gianmarco, te escribo desde tu portfolio.\n\nNombre: ${nombre}\nEmail: ${email}\nServicio: ${servicio || 'No especificado'}\n\n${mensaje}`
+        );
+        window.open(`https://wa.me/5491138922902?text=${text}`, '_blank');
+        btn.textContent = originalText;
+        btn.disabled = false;
+      });
+    }
+
+    // Mobile menu
+    document.getElementById('menu-toggle').addEventListener('click', function() {
+      const menu = document.getElementById('mobile-menu');
+      menu.classList.toggle('hidden');
+      document.body.style.overflow = menu.classList.contains('hidden') ? '' : 'hidden';
+    });
+
+    function closeMobileMenu() {
+      document.getElementById('mobile-menu').classList.add('hidden');
+      document.body.style.overflow = '';
     }
   </script>
 
